@@ -1,0 +1,16 @@
+{
+  "n_pairs_observed": 162,
+  "n_pairs_total": 190,
+  "trials_per_pair_mean": 30.22222222222222,
+  "mantel_pearson_r": 0.18972463068882872,
+  "mantel_spearman_rho": 0.16538774574646634,
+  "mantel_p": 0.020997900209979003,
+  "ceiling_split_half": 0.3071348299629426,
+  "ceiling_split_half_sd": 0.051901053916333394,
+  "ceiling_spearman_brown": 0.4699359590496872,
+  "model_vs_ceiling": 0.4037244374158837,
+  "stress_human": 0.25270005343450885,
+  "stress_model": 0.17112598668017948,
+  "procrustes_disparity": 0.7071780145822519,
+  "procrustes_r": 0.5411302850679751
+}

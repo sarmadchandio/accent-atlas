@@ -1,0 +1,28 @@
+{
+  "n_recordings": 5831,
+  "n_accents": 21,
+  "n_speakers": 119,
+  "n_sentences": 49,
+  "accents_with_within": [
+    "american",
+    "brportuguese",
+    "chcantonese",
+    "chmandarin",
+    "german",
+    "hebrew",
+    "hindi",
+    "japanese",
+    "korean",
+    "russian",
+    "spanish",
+    "turkish",
+    "vietnamese"
+  ],
+  "mean_cos_raw": 0.6811488381484052,
+  "mean_cos_centered": 0.0023900687575829117,
+  "duration_eta_sentence": 0.8443447420806474,
+  "duration_eta_accent": 0.03889353287720874,
+  "n_pairs": 260,
+  "n_significant": 203,
+  "layer": 6
+}

@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/*.log
+nohup.out
+**/pid.txt
+*.ipynb
+multimodel/full_logs
+deploy

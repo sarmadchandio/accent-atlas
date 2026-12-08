@@ -11,6 +11,9 @@ from pathlib import Path
 from scipy.stats import ttest_ind
 import mimetypes
 import sys
+import os
+import tempfile
+from contextlib import contextmanager
 
 # make the project-root embedding_norm module importable (needed to unpickle the normalizer)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -18,11 +21,31 @@ from embedding_norm import EmbeddingNormalizer
 
 DATA_DIR = Path("../data")
 GRAPHS_DIR = DATA_DIR / "graphs"
-UPLOADED_DIR = DATA_DIR / "uploaded-audios"
 ORIG_DIR = DATA_DIR / "original-audios"
 
-UPLOADED_DIR.mkdir(parents=True, exist_ok=True)
 GRAPHS_DIR.mkdir(parents=True, exist_ok=True)
+
+# The corpus recordings are not distributed with the public repo (only embeddings and
+# results are). Every audio player in the app checks this flag and hides itself without them.
+AUDIO_AVAILABLE = ORIG_DIR.is_dir() and any(ORIG_DIR.glob("*.wav"))
+
+
+@contextmanager
+def temp_upload(uploaded_file):
+	"""Write an uploaded clip to a private temp file, yield its path, always delete it.
+
+	Uploads are never kept: nothing a visitor uploads persists after it is embedded."""
+	suffix = Path(uploaded_file.name).suffix.lower() or ".wav"
+	fd, tmp = tempfile.mkstemp(suffix=suffix)
+	try:
+		with os.fdopen(fd, "wb") as f:
+			f.write(uploaded_file.getbuffer())
+		yield Path(tmp)
+	finally:
+		try:
+			os.remove(tmp)
+		except FileNotFoundError:
+			pass
 
 @st.cache_resource(show_spinner=False)
 def load_normalizer():
@@ -191,7 +214,7 @@ def similarity_to_accents(emb, embeddings_df: pd.DataFrame) -> pd.DataFrame:
 	max_chars = 140
 	df['sentence_short'] = df['sentence'].str.slice(0, max_chars) + \
 						df['sentence'].str[len(df['sentence']) > max_chars].map(lambda x: '…')
-	# play column (unchecked by default)
+	# play column (unchecked by default); only offered when the corpus audio is present
 	df['▶ Play'] = False
 
 	# order & sort
@@ -199,7 +222,9 @@ def similarity_to_accents(emb, embeddings_df: pd.DataFrame) -> pd.DataFrame:
 		['speaker', 'accent', 'similarity', 'sentence_short', 'path', '▶ Play']
 	].reset_index(drop=True)
 
-	display_cols = ["speaker", "accent", "similarity", "sentence_short", "▶ Play"]
+	display_cols = ["speaker", "accent", "similarity", "sentence_short"]
+	if AUDIO_AVAILABLE:
+		display_cols.append("▶ Play")
 	edited = st.data_editor(
 		df[display_cols],   # exclude audio_path here
 		height=480,
@@ -217,7 +242,7 @@ def similarity_to_accents(emb, embeddings_df: pd.DataFrame) -> pd.DataFrame:
 
 
 	# get which row(s) were checked
-	selected_idx = edited.index[edited['▶ Play']].tolist()
+	selected_idx = edited.index[edited['▶ Play']].tolist() if AUDIO_AVAILABLE else []
 	# render ONE inline audio player (first selected row)
 
 	# if selected_idx:
@@ -240,7 +265,7 @@ def similarity_to_accents(emb, embeddings_df: pd.DataFrame) -> pd.DataFrame:
 					st.audio(f.read(), format=mime or "audio/wav")
 		except FileNotFoundError:
 			st.error(f"Audio not found: {audio_path}")
-	else:
+	if AUDIO_AVAILABLE and not selected_idx:
 		st.info("Check a row’s **▶ Play** box to play audio here.")
 
 	sims_df = df.groupby('accent', as_index=False)['similarity'].mean()

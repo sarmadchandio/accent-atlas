@@ -1,0 +1,31 @@
+{
+  "n_trials": 8160,
+  "n_participants": 51,
+  "n_trials_resolved": 7643,
+  "acc_overall": 0.6827205882352941,
+  "acc_same_talker": 0.8860294117647058,
+  "acc_diff_talker": 0.5471813725490197,
+  "model_acc_overall": 0.6237079680753631,
+  "model_acc_same_talker": 0.6840221282134722,
+  "model_acc_diff_talker": 0.5831509846827133,
+  "agreement": 0.5865497841161847,
+  "pair_stats": {
+    "diff": {
+      "pearson_r": -0.18972463068882878,
+      "pearson_p": 0.015601545614636309,
+      "spearman_rho": -0.16538774574646634,
+      "spearman_p": 0.03544406822882283,
+      "n_pairs": 162
+    },
+    "same": {
+      "pearson_r": -0.19150524938163968,
+      "pearson_p": 0.03311580047448956,
+      "spearman_rho": -0.15912459896456044,
+      "spearman_p": 0.07752066926663953,
+      "n_pairs": 124
+    }
+  },
+  "participant_margin_r_mean": 0.102176479933061,
+  "participant_margin_r_positive": 46,
+  "participant_wilcoxon_p": 3.1960076681430284e-08
+}

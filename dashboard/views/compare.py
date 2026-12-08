@@ -5,7 +5,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from utils import (
     load_whisper, make_embedding, load_embeddings,
-    similarity_to_accents, play_audio, UPLOADED_DIR, ORIG_DIR, load_normalizer,
+    similarity_to_accents, play_audio, ORIG_DIR, load_normalizer, temp_upload,
 )
 
 SAMPLE_CLIP = ORIG_DIR / "american_049_AND_HE_LAY_DOWN_IN_THE_GRASS_AND_CRIED.wav"
@@ -18,24 +18,22 @@ def render():
         st.subheader("Upload your audio file")
         audio_file = st.file_uploader("Upload Audio (wav/mp3/ogg)", type=["wav", "mp3", "ogg"], key="cmp1")
 
-        src_path = None
+        emb = None
         if audio_file is not None:
-            dest = UPLOADED_DIR / audio_file.name
-            with open(dest, "wb") as f:
-                f.write(audio_file.getbuffer())
-            st.success("File uploaded successfully!")
-            src_path = dest
+            st.audio(audio_file.getvalue())
+            processor, model, device, decoder_input_ids = load_whisper()
+            # embedded from a temp file that is deleted immediately; uploads are never stored
+            with temp_upload(audio_file) as tmp:
+                emb = make_embedding(str(tmp), processor, model, device, decoder_input_ids)
         elif SAMPLE_CLIP.exists() and st.toggle(
                 "No recording handy? Try a sample clip from the corpus (American, speaker 049)",
                 key="cmp1_sample"):
-            src_path = SAMPLE_CLIP
-
-        if src_path is not None:
-            play_audio(str(src_path))
-
+            play_audio(str(SAMPLE_CLIP))
             processor, model, device, decoder_input_ids = load_whisper()
+            emb = make_embedding(str(SAMPLE_CLIP), processor, model, device, decoder_input_ids)
+
+        if emb is not None:
             embeddings_df = load_embeddings()
-            emb = make_embedding(str(src_path), processor, model, device, decoder_input_ids)
             st.subheader("Comparing your audio with our dataset")
             st.write("""
                         We compute cosine similarity between your audio's embedding and all sentence embeddings in our dataset.
@@ -59,25 +57,18 @@ def render():
             audio_file2 = st.file_uploader("Second Audio (wav/mp3/ogg)", type=["wav", "mp3", "ogg"], key="cmp2_b")
 
         if audio_file1 and audio_file2:
-            dest1 = UPLOADED_DIR / audio_file1.name
-            dest2 = UPLOADED_DIR / audio_file2.name
-
-            with open(dest1, "wb") as f:
-                f.write(audio_file1.getbuffer())
-            with open(dest2, "wb") as f:
-                f.write(audio_file2.getbuffer())
-
             c1, c2 = st.columns(2)
             with c1:
-                play_audio(str(dest1))
+                st.audio(audio_file1.getvalue())
             with c2:
-                play_audio(str(dest2))
-            st.success("Files uploaded successfully!")
+                st.audio(audio_file2.getvalue())
 
             processor, model, device, decoder_input_ids = load_whisper()
             normalizer = load_normalizer()   # committed center -> L2 transform, applied before any cosine
-            emb1 = make_embedding(str(dest1), processor, model, device, decoder_input_ids)
-            emb2 = make_embedding(str(dest2), processor, model, device, decoder_input_ids)
+            # temp files are deleted as soon as each clip is embedded; uploads are never stored
+            with temp_upload(audio_file1) as t1, temp_upload(audio_file2) as t2:
+                emb1 = make_embedding(str(t1), processor, model, device, decoder_input_ids)
+                emb2 = make_embedding(str(t2), processor, model, device, decoder_input_ids)
             # normalize both clips with the fitted transform, then cosine (== dot of unit vectors)
             z1 = normalizer.transform(emb1.reshape(1, -1))
             z2 = normalizer.transform(emb2.reshape(1, -1))

@@ -1,10 +1,24 @@
-# data: audio, embeddings, behavioral data, results (~30 GB, stays on the server)
-data/
+# ── data/ ────────────────────────────────────────────────────────────────────────────
+# Only the public data bundle is tracked: aggregate results, UMAP/MDS coordinates and
+# per-recording embeddings. Audio and trial-level behavioral data are never committed.
+data/*
+!data/LICENSE.md
+!data/paper_*
+!data/durations.csv
+!data/embedding_normalizer.pkl
+!data/emb_english_accents.pkl
+!data/emb_english_native.pkl
+!data/bootstrap_sent_sims_only.pkl
+!data/graphs/
+data/graphs/*
+!data/graphs/paper_umap_*.csv
+!data/graphs/paper_human_model_maps*.csv
+
+# never commit audio, even outside data/
 *.wav
 *.mp3
 *.ogg
 *.npz
-*.pkl
 
 # environments and caches
 .venv/
@@ -17,4 +31,3 @@ nohup.out
 pid.txt
 *.log
 multimodel/full_logs/
-dashboard/streamlit.log

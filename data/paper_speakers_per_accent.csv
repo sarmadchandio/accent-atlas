@@ -1,0 +1,22 @@
+accent,n_speakers,label,single
+chtaiwanese,1,Chinese (Taiwanese),True
+french,1,French,True
+chsingaporan,1,Chinese (Singaporean),True
+gishu,1,Gishu,True
+indonesian,1,Indonesian,True
+gujarati,1,Gujarati,True
+greek,1,Greek,True
+runyankore,1,Runyankore,True
+german,2,German,False
+japanese,3,Japanese,False
+vietnamese,4,Vietnamese,False
+hebrew,4,Hebrew,False
+hindi,5,Hindi,False
+russian,5,Russian,False
+brportuguese,5,Br. Portuguese,False
+chcantonese,10,Chinese (Cantonese),False
+korean,10,Korean,False
+spanish,11,Spanish,False
+turkish,13,Turkish,False
+chmandarin,13,Chinese (Mandarin),False
+american,26,American,False

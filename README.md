@@ -9,8 +9,16 @@ sentences read by 119 speakers from 21 first-language backgrounds. Each recordin
 one embedding vector. Accents are compared with matched-sentence cosine similarity, and the
 resulting geometry is tested against a human accent-discrimination experiment.
 
-> **Data is not included.** The audio, embeddings and behavioral data (~30 GB in `data/`)
-> stay on the lab server. The code expects them at `data/` (see [Data layout](#data-layout)).
+**What's included:** all the code, the notebooks, and a public data bundle (`data/`, ~54 MB):
+every precomputed result the dashboard shows, plus one embedding per recording. So the
+dashboard runs straight from a clone.
+
+**What isn't:** the audio recordings and the trial-level listening-experiment data. Without
+the audio, the corpus audio players are hidden. Everything else, including "Compare Your
+Audio", still works.
+
+**License:** code under [MIT](LICENSE). Data and documentation under
+[CC BY 4.0](data/LICENSE.md). Please cite the paper if you use either.
 
 ---
 
@@ -20,9 +28,10 @@ resulting geometry is tested against a human accent-discrimination experiment.
 2. [The dashboard](#the-dashboard)
 3. [Repository layout](#repository-layout)
 4. [Running it](#running-it)
-5. [Reproducing the analysis](#reproducing-the-analysis)
-6. [Data layout](#data-layout)
-7. [Further reading](#further-reading)
+5. [Hosting and embedding on a website](#hosting-and-embedding-on-a-website)
+6. [Reproducing the analysis](#reproducing-the-analysis)
+7. [Data layout](#data-layout)
+8. [Further reading](#further-reading)
 
 ---
 
@@ -166,6 +175,9 @@ Models are discovered automatically from `data/paper_metrics{_suffix}.json`.
   the accent's 95% within-accent bootstrap interval.
 - **Your audio ↔ your audio:** the centered cosine similarity between two uploaded clips.
 
+Uploads are written to a temporary file, embedded, and deleted immediately. The app never
+stores what visitors upload.
+
 ### Implementation notes
 
 - Theme: `.streamlit/config.toml` (paper-white ground, indigo accent) plus a CSS block in
@@ -193,6 +205,10 @@ Models are discovered automatically from `data/paper_metrics{_suffix}.json`.
 ├── compute_embeddings.py      original Whisper embedding extraction
 ├── embedding_norm.py          EmbeddingNormalizer (center → L2) used by the dashboard
 ├── requirements.txt
+├── LICENSE                    MIT (code); data/LICENSE.md = CC BY 4.0 (data)
+├── Dockerfile                 container for Hugging Face Spaces / any Docker host
+├── deploy/huggingface/        Space config + push_space.py
+├── data/                      public data bundle (results + embeddings)
 ├── dashboard/
 │   ├── app.py                 entry point, page chrome, the three tabs
 │   ├── utils.py               model loading, embedding, similarity helpers
@@ -217,6 +233,8 @@ Models are discovered automatically from `data/paper_metrics{_suffix}.json`.
 Python 3.12. Put caches somewhere with space, because the models download from Hugging Face.
 
 ```bash
+git clone https://github.com/sarmadchandio/accent-atlas.git
+cd accent-atlas
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 export HF_HOME=/path/with/space/hf-cache
@@ -229,6 +247,44 @@ bash run.sh            # starts Streamlit on port 8505, logs to streamlit.log, p
 
 `run.sh` stops the process listed in `pid.txt` first, so it doubles as a restart. Run the app
 from inside `dashboard/`, because paths like `../data` are relative.
+
+With Docker:
+
+```bash
+docker build -t accent-atlas .
+docker run -p 7860:7860 accent-atlas      # → http://localhost:7860
+```
+
+## Hosting and embedding on a website
+
+A Streamlit app needs a running server, so GitHub Pages can't host it. The repo ships ready
+for **[Hugging Face Spaces](https://huggingface.co/spaces)**, which hosts it free with a
+public URL. The free CPU tier (2 vCPU, 16 GB RAM) is enough for Whisper-small.
+
+1. Get a Hugging Face account, then create a write token at
+   <https://huggingface.co/settings/tokens>.
+2. From the repo root:
+   ```bash
+   pip install huggingface_hub
+   huggingface-cli login                                   # paste the token
+   python deploy/huggingface/push_space.py <hf-username>/accent-atlas
+   ```
+   This uploads exactly what git tracks (code and public data), with the Spaces config from
+   `deploy/huggingface/SPACE_README.md`. The first build takes ~10 minutes. Rerun the script
+   after each commit to update the Space.
+3. The app is then live at `https://huggingface.co/spaces/<hf-username>/accent-atlas`.
+
+**Embedding it in another website** (a lab page, a personal site, a course page):
+
+```html
+<iframe
+  src="https://<hf-username>-accent-atlas.hf.space/?embed=true"
+  width="100%" height="1100" style="border:0" loading="lazy"
+  title="Accent Atlas"></iframe>
+```
+
+`?embed=true` hides Streamlit's own toolbar. A free Space sleeps after 48 hours without
+visitors and wakes up (in about a minute) on the next visit.
 
 ## Reproducing the analysis
 
@@ -256,17 +312,23 @@ serves as a validation check.
 
 ## Data layout
 
-Expected under `data/` (not in git):
+**In this repo** (public bundle, CC BY 4.0; full listing in [`data/LICENSE.md`](data/LICENSE.md)):
+
+| Path | Contents |
+|---|---|
+| `paper_*`, `graphs/paper_*.csv` | every precomputed result the dashboard reads |
+| `emb_english_accents.pkl`, `emb_english_native.pkl` | Whisper embeddings per recording |
+| `embedding_normalizer.pkl` | fitted center → L2 transform |
+| `bootstrap_sent_sims_only.pkl`, `durations.csv` | bootstrap distributions, clip durations |
+
+**Not distributed** (needed only to *recompute* the analysis; available from the authors
+where the corpus license and participant consent allow):
 
 | Path | Contents |
 |---|---|
 | `original-audios/*.wav` | lab corpus, named `{accent}_{speaker}_{SENTENCE}.wav` |
-| `emb_english_accents.pkl`, `emb_english_native.pkl` | Whisper embeddings per recording |
-| `embedding_normalizer.pkl` | fitted center → L2 transform |
-| `merged_discrimination.csv` | AXB behavioral data (51 participants) |
+| `merged_discrimination.csv` | AXB trial-level behavioral data (51 participants) |
 | `multimodel/{key}_layers.npz` | all-layer embeddings for each model |
-| `paper_*` | precomputed results the dashboard reads |
-| `graphs/` | static figures |
 | `mozilla-common-voice/` | exploratory cross-language corpus |
 
 ## Further reading
