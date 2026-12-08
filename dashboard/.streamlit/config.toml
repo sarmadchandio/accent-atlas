@@ -1,0 +1,13 @@
+[server]
+port = 8505
+headless = true
+
+# "Atlas chrome" theme — warm off-white ground, indigo accent, hairline borders
+# (the look of the theme-picker page itself; see views/theme.py for chart tokens)
+[theme]
+base = "light"
+primaryColor = "#4656C4"
+backgroundColor = "#FAFAF7"
+secondaryBackgroundColor = "#F3F3EE"
+textColor = "#1D2025"
+font = "sans serif"

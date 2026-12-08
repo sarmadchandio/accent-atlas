@@ -1,0 +1,1 @@
+cat pid.txt | xargs kill -9
