@@ -174,7 +174,8 @@ tested with a **within − between gap bootstrap**.
         if sent_sel:
             play_audio(str(sent_map[sent_sel]))
     else:
-        st.info("Corpus audio files not found under `data/original-audios/`.")
+        st.info("The corpus recordings are not included in the public release, so playback is "
+                "unavailable here. All analyses below are computed from the published embeddings.")
 
     st.divider()
 
