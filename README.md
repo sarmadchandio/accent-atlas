@@ -136,9 +136,8 @@ Whisper's final layer understates what Whisper's intermediate layers capture.
 
 ## The dashboard
 
-**Accent Atlas** is a Streamlit app (`dashboard/app.py`) with three tabs. On the lab server
-it runs at `http://obelix.cs.uiowa.edu:8505`. Every chart has a "how to read this" explainer
-next to it.
+**Accent Atlas** is a Streamlit app (`dashboard/app.py`) with three tabs. Every chart has a
+"how to read this" explainer next to it.
 
 ### Tab 1: Paper Analysis (`views/paper_analysis.py`)
 
